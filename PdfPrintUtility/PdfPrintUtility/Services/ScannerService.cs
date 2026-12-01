@@ -4,6 +4,15 @@ using System.Runtime.InteropServices;
 
 namespace PdfPrintUtility.Services
 {
+    public enum ScanPageSize
+    {
+        Auto,
+        A4,
+        LegalIndia,
+        Letter,
+        FullBed
+    }
+
     public class ScannerService
     {
         // WIA Property IDs
@@ -14,8 +23,11 @@ namespace PdfPrintUtility.Services
         private const int WIA_IPS_XRES             = 6147; // horizontal DPI
         private const int WIA_IPS_YRES             = 6148; // vertical DPI
         private const int WIA_PAGE_A4              = 0;    // A4 = 0 in WIA
+        private const int WIA_PAGE_LETTER          = 1;    // Letter = 1 in WIA
+        private const int WIA_PAGE_CUSTOM          = 2;    // Custom dimensions in 1/1000 inch
+        private const int WIA_PAGE_AUTO            = 100;
 
-        public static string? ScanDocument(int dpi = 300, int colourMode = 4)
+        public static string? ScanDocument(int dpi = 300, int colourMode = 4, ScanPageSize pageSize = ScanPageSize.Auto)
         {
             try
             {
@@ -45,7 +57,29 @@ namespace PdfPrintUtility.Services
                 try { SetWiaProperty(item.Properties, WIA_IPS_XRES, dpi); }        catch { }
                 try { SetWiaProperty(item.Properties, WIA_IPS_YRES, dpi); }        catch { }
                 try { SetWiaProperty(item.Properties, WIA_IPS_CUR_INTENT, colourMode); } catch { }
-                try { SetWiaProperty(item.Properties, WIA_IPS_PAGE_SIZE, 100); }   catch { } // 100 = WIA_PAGE_AUTO
+                try
+                {
+                    switch (pageSize)
+                    {
+                        case ScanPageSize.A4:
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_SIZE, WIA_PAGE_A4);
+                            break;
+                        case ScanPageSize.Letter:
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_SIZE, WIA_PAGE_LETTER);
+                            break;
+                        case ScanPageSize.LegalIndia:
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_SIZE, WIA_PAGE_CUSTOM);
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_WIDTH, 8465);   // 215 mm in 1/1000 in
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_HEIGHT, 13583); // 345 mm in 1/1000 in
+                            break;
+                        case ScanPageSize.Auto:
+                            SetWiaProperty(item.Properties, WIA_IPS_PAGE_SIZE, WIA_PAGE_AUTO);
+                            break;
+                        case ScanPageSize.FullBed:
+                            break;
+                    }
+                }
+                catch { }
 
                 // Step 4: Show the scan dialog for this specific item and transfer
                 dynamic image = dialog.ShowTransfer(

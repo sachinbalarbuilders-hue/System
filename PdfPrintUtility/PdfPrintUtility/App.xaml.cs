@@ -5,6 +5,8 @@ using System.IO.Pipes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using PdfPrintUtility.Models;
+using PdfPrintUtility.Services;
 using PdfPrintUtility.Views;
 
 namespace PdfPrintUtility
@@ -24,6 +26,10 @@ namespace PdfPrintUtility
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            // Apply saved Light/Dark/System theme before opening any window
+            var savedSettings = SettingsManager.LoadData();
+            AppThemeManager.ApplyTheme(savedSettings.AppTheme);
 
             this.DispatcherUnhandledException += (s, args) =>
             {
@@ -90,16 +96,15 @@ namespace PdfPrintUtility
                 }
                 else
                 {
-                    var printJobWindow = new PrintJobWindow(_filesToPrint);
-                    printJobWindow.Show();
+                    var mainShell = new MainShellWindow(_filesToPrint);
+                    mainShell.Show();
                 }
             }
             else
             {
                 _startupComplete = true;
-                // Open Print Job Window (with 0 files)
-                var printJobWindow = new PrintJobWindow(_filesToPrint);
-                printJobWindow.Show();
+                var mainShell = new MainShellWindow(_filesToPrint);
+                mainShell.Show();
             }
         }
 
@@ -138,8 +143,8 @@ namespace PdfPrintUtility
                                     // If startup is already complete, we pop open a new window immediately
                                     if (isPrintMsg)
                                     {
-                                        var printJobWindow = new PrintJobWindow(new List<string> { file });
-                                        printJobWindow.Show();
+                                        var mainShell = new MainShellWindow(new List<string> { file });
+                                        mainShell.Show();
                                     }
                                     else if (file.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
                                     {
@@ -159,8 +164,8 @@ namespace PdfPrintUtility
                                     }
                                     else
                                     {
-                                        var printJobWindow = new PrintJobWindow(new List<string> { file });
-                                        printJobWindow.Show();
+                                        var mainShell = new MainShellWindow(new List<string> { file });
+                                        mainShell.Show();
                                     }
                                 }
                             });

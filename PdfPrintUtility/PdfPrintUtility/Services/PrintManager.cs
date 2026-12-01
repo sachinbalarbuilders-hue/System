@@ -239,11 +239,14 @@ namespace PdfPrintUtility.Services
 
                 // Apply Paper Size robustly
                 string actualPaperSize = settings.PaperSize;
-                if (actualPaperSize == "Auto (Match Document)")
+                if (actualPaperSize == "Auto (Match Document)" || string.IsNullOrWhiteSpace(actualPaperSize))
                 {
                     var firstPageSz = document.PageSizes[0];
                     float maxDim = Math.Max((float)firstPageSz.Width, (float)firstPageSz.Height);
-                    actualPaperSize = maxDim > 850 ? "A3" : "A4";
+                    float minDim = Math.Min((float)firstPageSz.Width, (float)firstPageSz.Height);
+                    if (maxDim > 1060) actualPaperSize = "A3";
+                    else if (maxDim > 920 && minDim < 650) actualPaperSize = "Legal India";
+                    else actualPaperSize = "A4";
                 }
 
                 if (!string.IsNullOrWhiteSpace(actualPaperSize) && actualPaperSize != "Auto")
@@ -253,17 +256,26 @@ namespace PdfPrintUtility.Services
                         "A3" => PaperKind.A3,
                         "A4" => PaperKind.A4,
                         "Letter" => PaperKind.Letter,
-                        "Legal" => PaperKind.Legal,
                         _ => PaperKind.Custom
                     };
 
                     PaperSize? bestMatch = null;
+                    bool isLegalIndia = actualPaperSize.Equals("Legal India", StringComparison.OrdinalIgnoreCase)
+                                     || actualPaperSize.Equals("Legal", StringComparison.OrdinalIgnoreCase);
                     foreach (PaperSize size in printDocument.PrinterSettings.PaperSizes)
                     {
                         if (targetKind != PaperKind.Custom && size.Kind == targetKind) { bestMatch = size; break; }
+                        if (isLegalIndia && ((size.PaperName.Contains("India", StringComparison.OrdinalIgnoreCase) && size.PaperName.Contains("Legal", StringComparison.OrdinalIgnoreCase)) ||
+                                             (size.Width is >= 835 and <= 865 && size.Height is >= 1335 and <= 1375)))
+                        {
+                            bestMatch = size;
+                            break;
+                        }
                         if (size.PaperName.Equals(actualPaperSize, StringComparison.OrdinalIgnoreCase)) { bestMatch = size; }
                         else if (bestMatch == null && size.PaperName.Contains(actualPaperSize, StringComparison.OrdinalIgnoreCase)) { bestMatch = size; }
                     }
+                    if (bestMatch == null && isLegalIndia)
+                        bestMatch = new PaperSize("India Legal", 846, 1358);
                     if (bestMatch != null) printDocument.DefaultPageSettings.PaperSize = bestMatch;
                 }
 

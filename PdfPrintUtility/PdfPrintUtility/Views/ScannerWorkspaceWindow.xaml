@@ -113,6 +113,7 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Button x:Name="SaveImgBtn" Content="Save as Images" Style="{StaticResource SecondaryBtnStyle}" Click="SaveImgBtn_Click" ToolTip="Export pages as individual JPEG images" />
                     <Button x:Name="SavePdfBtn" Content="Save to PDF" Style="{StaticResource SecondaryBtnStyle}" Click="SavePdfBtn_Click" ToolTip="Export all pages as a PDF document" />
+                    <Button x:Name="SaveWordBtn" Content="Save to Word" Style="{StaticResource SecondaryBtnStyle}" Click="SaveWordBtn_Click" ToolTip="Convert scanned pages to an editable Word (.docx) document" />
                     <Button x:Name="AddToPrintBtn" Content="Add to Print Job" Style="{StaticResource PrimaryBtnStyle}" Background="#10B981" Click="AddToPrintBtn_Click" ToolTip="Return these pages to the main print queue" />
                 </StackPanel>
             </Grid>

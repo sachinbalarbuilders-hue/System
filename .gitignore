@@ -1,0 +1,12 @@
+# .NET / Visual Studio build & cache artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.cache
+*_wpftmp.csproj
+
+# Keep compiled installer tracked under Output/, ignore other temp outputs
+*.log
+*.tmp

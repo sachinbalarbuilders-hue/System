@@ -1,0 +1,147 @@
+<ui:FluentWindow x:Class="PdfPrintUtility.Views.MainShellWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="DocuFlow Studio"
+                 Width="1220" Height="800" MinWidth="960" MinHeight="640"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 Icon="/icon.png"
+                 AllowDrop="True" DragEnter="Window_DragEnter" Drop="Window_Drop">
+    <Grid Background="{DynamicResource AppCanvasBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Fluent TitleBar -->
+        <ui:TitleBar Grid.Row="0" Title="DocuFlow Studio" Height="42">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/icon.png" Width="20" Height="20" />
+            </ui:TitleBar.Icon>
+            <ui:TitleBar.TrailingContent>
+                <Button x:Name="QuickThemeBtn" Style="{StaticResource IconGhostBtnStyle}" Width="34" Height="30"
+                        Margin="0,0,6,0" Click="QuickThemeBtn_Click" ToolTip="Switch Light / Dark Mode">
+                    <ui:SymbolIcon x:Name="QuickThemeIcon" Symbol="WeatherMoon24" FontSize="16" />
+                </Button>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
+
+        <!-- Shell Body -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT NAVIGATION SIDEBAR -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SidebarBgBrush}"
+                    BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                    BorderThickness="0,1,1,0"
+                    Padding="12,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="WORKSPACE" FontSize="10" FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,8" />
+
+                    <StackPanel Grid.Row="1">
+                        <RadioButton x:Name="NavPrint" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" IsChecked="True" Click="NavBtn_Click" Tag="Print">
+                            <Grid HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="Print24" FontSize="17" Margin="0,0,10,0" />
+                                    <TextBlock Text="Print" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Border x:Name="NavQueueBadge" Background="#2563EB" CornerRadius="9" Padding="6,1" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                                    <TextBlock x:Name="NavQueueBadgeText" Text="0" FontSize="10" FontWeight="Bold" Foreground="White" />
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavWord" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="Word">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="DocumentTextExtract24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="PDF → Word" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavEdit" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="Edit">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Edit24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="Edit PDF" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavScan" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="Scan">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ScanCamera24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="Scanner" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavArrange" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="Arrange">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Grid24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="Merge &amp; Arrange" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavHistory" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="History">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="History24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="Print History" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Bottom Pinned Settings + Theme Switch -->
+                    <StackPanel Grid.Row="2">
+                        <Border Height="1" Background="{DynamicResource SurfaceBorderBrush}" Margin="4,8,4,8" />
+                        <RadioButton x:Name="NavSettings" GroupName="NavGroup" Style="{StaticResource SidebarNavRadioStyle}" Click="NavBtn_Click" Tag="Settings">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="17" Margin="0,0,10,0" />
+                                <TextBlock Text="Settings" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <Button Style="{StaticResource SecondaryBtnStyle}" Margin="0,8,0,0" HorizontalContentAlignment="Left" Click="QuickThemeBtn_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon x:Name="SidebarThemeIcon" Symbol="WeatherMoon24" FontSize="15" Margin="0,0,8,0" />
+                                <TextBlock x:Name="SidebarThemeLabel" Text="Dark Mode" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT CONTENT HOST -->
+            <Border Grid.Column="1" BorderBrush="{DynamicResource SurfaceBorderBrush}" BorderThickness="0,1,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Page Header -->
+                    <StackPanel Grid.Row="0" Margin="20,16,20,0">
+                        <TextBlock x:Name="PageHeaderTitle" Text="Print Queue" Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock x:Name="PageHeaderSubtitle" Text="Manage documents, preview print sheets, and send batch jobs" Style="{StaticResource MutedCaptionStyle}" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <!-- Hosted View -->
+                    <ContentControl x:Name="PageHost" Grid.Row="1" />
+
+                    <!-- Toast Notification Host -->
+                    <ui:SnackbarPresenter x:Name="SnackbarHost" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,20" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

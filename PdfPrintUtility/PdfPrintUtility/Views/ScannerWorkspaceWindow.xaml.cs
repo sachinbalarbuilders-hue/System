@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using PdfPrintUtility.Models;
 using PdfPrintUtility.Services;
 using PdfSharp.Pdf;
 using PdfSharp.Drawing;
@@ -14,12 +15,6 @@ using Microsoft.Win32;
 
 namespace PdfPrintUtility.Views
 {
-    public class ScannedPage
-    {
-        public string ImagePath { get; set; } = "";
-        public string PageName { get; set; } = "";
-    }
-
     public partial class ScannerWorkspaceWindow : Window
     {
         public ObservableCollection<ScannedPage> ScannedPages { get; set; } = new ObservableCollection<ScannedPage>();
@@ -640,6 +635,19 @@ namespace PdfPrintUtility.Views
                     MessageBox.Show($"Error saving images: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
+        }
+
+        private void SaveWordBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (ScannedPages.Count == 0) return;
+
+            var items = ScannedPages
+                .Select(p => new PdfPrintUtility.Models.PrintFileItem { FilePath = p.ImagePath })
+                .ToList();
+
+            var wordWindow = new WordExportWindow(items);
+            wordWindow.Owner = this;
+            wordWindow.ShowDialog();
         }
 
         private void AddToPrintBtn_Click(object sender, RoutedEventArgs e)

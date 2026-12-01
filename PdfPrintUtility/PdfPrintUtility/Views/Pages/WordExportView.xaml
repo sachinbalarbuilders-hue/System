@@ -1,0 +1,274 @@
+<UserControl x:Class="PdfPrintUtility.Views.Pages.WordExportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             AllowDrop="True" DragEnter="OnDragEnter" Drop="OnDrop">
+    <Grid Margin="20,14,20,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*" MinWidth="290" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1.2*" MinWidth="380" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: Documents for OCR -->
+        <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="PDFs &amp; Images for Word" Style="{StaticResource SectionHeaderStyle}" Margin="0" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource NavActiveBgBrush}" CornerRadius="10" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="OcrCountText" Text="0" FontSize="11" FontWeight="SemiBold" Foreground="#2563EB" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryBtnStyle}" MinHeight="28" Padding="10,4" Margin="0,0,6,0" Click="AddFilesBtn_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Add24" FontSize="14" Margin="0,0,5,0" />
+                                <TextBlock Text="Add" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource SecondaryBtnStyle}" MinHeight="28" Padding="10,4" Click="ClearBtn_Click">
+                            <TextBlock Text="Clear" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Empty Dropzone -->
+                <Border x:Name="OcrDropzonePanel" Grid.Row="1"
+                        Background="{DynamicResource DropzoneBgBrush}"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1.5" CornerRadius="10"
+                        Visibility="{Binding Items.Count, ElementName=OcrFilesListBox, Converter={StaticResource EmptyToVis}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                        <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource NavActiveBgBrush}" HorizontalAlignment="Center" Margin="0,0,0,12">
+                            <ui:SymbolIcon Symbol="DocumentTextExtract24" FontSize="24" Foreground="#2563EB" />
+                        </Border>
+                        <TextBlock Text="Drop scanned PDFs or Images" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Optimized for Gujarati + English tables &amp; clauses" Style="{StaticResource MutedCaptionStyle}" HorizontalAlignment="Center" Margin="0,4,0,14" />
+                        <Button Style="{StaticResource PrimaryBtnStyle}" MinHeight="32" Padding="14,6" Click="AddFilesBtn_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="OpenFolder24" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Browse PDFs / Images" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- OCR File Cards -->
+                <ListBox x:Name="OcrFilesListBox" Grid.Row="1"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         Visibility="{Binding Items.Count, ElementName=OcrFilesListBox, Converter={StaticResource NonEmptyToVis}}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,0,6" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                                BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Badge" Grid.Column="0" CornerRadius="6" Padding="7,4" Margin="0,0,10,0" VerticalAlignment="Center"
+                                        Background="{DynamicResource BadgePdfBgBrush}">
+                                    <TextBlock x:Name="BadgeText" Text="{Binding FileTypeBadge}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BadgePdfFgBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}" />
+                                    <TextBlock Text="{Binding DirectoryName}" Style="{StaticResource MutedCaptionStyle}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource IconGhostBtnStyle}" Click="RemoveFile_Click" Tag="{Binding}" ToolTip="Remove">
+                                    <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />
+                                </Button>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding FileTypeBadge}" Value="IMG">
+                                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource BadgeImgBgBrush}" />
+                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource BadgeImgFgBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- Resizable Splitter -->
+        <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
+
+        <!-- RIGHT: Engine Status + Output Options + Progress -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Engine Status Banner Card -->
+            <Border Grid.Row="0" Style="{StaticResource SurfaceCardStyle}" Padding="14,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="EngineIconBg" Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="{DynamicResource BadgeImgBgBrush}" Margin="0,0,12,0">
+                        <ui:SymbolIcon x:Name="EngineStatusIcon" Symbol="ShieldCheckmark24" FontSize="18" Foreground="{DynamicResource BadgeImgFgBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="EngineTitleText" Text="Gemini OCR Ready" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="EngineSubText" Text="Encrypted API key · gemini-3.5-flash-lite" Style="{StaticResource MutedCaptionStyle}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource SecondaryBtnStyle}" MinHeight="30" Padding="12,4" Click="ConfigureKeyBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="14" Margin="0,0,6,0" />
+                            <TextBlock Text="API Settings" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Word Options Card -->
+            <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Word Document Settings" Style="{StaticResource SectionHeaderStyle}" />
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Document Language" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="LanguageComboBox">
+                                <ComboBoxItem Content="Gujarati + English" IsSelected="True" />
+                                <ComboBoxItem Content="Gujarati Only" />
+                                <ComboBoxItem Content="English Only" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Word Unicode Font" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="FontComboBox" IsEditable="True">
+                                <ComboBoxItem Content="Nirmala UI" IsSelected="True" />
+                                <ComboBoxItem Content="Shruti" />
+                                <ComboBoxItem Content="Noto Sans Gujarati" />
+                                <ComboBoxItem Content="Calibri" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Word Page Size" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="PageSizeComboBox">
+                                <ComboBoxItem Content="Auto (Match PDF)" Tag="Auto" IsSelected="True" />
+                                <ComboBoxItem Content="Legal India (215 × 345 mm)" Tag="LegalIndia" />
+                                <ComboBoxItem Content="A4 (8.3 × 11.7 in)" Tag="A4" />
+                                <ComboBoxItem Content="Letter (8.5 × 11 in)" Tag="Letter" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Pages (single PDF)" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <TextBox x:Name="PageRangeTextBox" ToolTip="Blank = all pages, or e.g. 1-3, 5" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Scan Detail" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="DpiComboBox">
+                                <ComboBoxItem Content="200 DPI (Fast)" Tag="200" />
+                                <ComboBoxItem Content="250 DPI (Balanced)" Tag="250" IsSelected="True" />
+                                <ComboBoxItem Content="300 DPI (Crisp)" Tag="300" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Multiple Files" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="OutputModeComboBox">
+                                <ComboBoxItem Content="Combine into 1 .docx" Tag="Combined" IsSelected="True" />
+                                <ComboBoxItem Content="Separate .docx each" Tag="Separate" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox x:Name="PageBreaksCheckBox" Content="Insert Word page break after each page" IsChecked="True" />
+                </StackPanel>
+            </Border>
+
+            <!-- Live Progress & Log Card -->
+            <Border Grid.Row="4" Style="{StaticResource SurfaceCardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Conversion Progress" Style="{StaticResource SectionHeaderStyle}" />
+                    <ProgressBar x:Name="ConversionProgressBar" Grid.Row="1" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8" />
+                    <TextBlock x:Name="ProgressDetailLabel" Grid.Row="2" Text="Ready to convert scanned Gujarati &amp; English documents." Style="{StaticResource MutedCaptionStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBox x:Name="LogTextBox" Grid.Row="3" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="11"
+                             Background="{DynamicResource SurfaceElevatedBrush}"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             BorderBrush="{DynamicResource SurfaceBorderBrush}" />
+                </Grid>
+            </Border>
+
+            <!-- Action Row (wraps gracefully on narrower windows) -->
+            <WrapPanel Grid.Row="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="OpenOutputBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,4,8,0" Visibility="Collapsed" Click="OpenOutputBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Open24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="Open Word" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="OpenFolderBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,4,8,0" Visibility="Collapsed" Click="OpenFolderBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="OpenFolder24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="Show in Folder" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="CancelConvertBtn" Style="{StaticResource DestructiveBtnStyle}" Margin="0,4,8,0" IsEnabled="False" Click="CancelConvertBtn_Click" Content="Stop" />
+                <Button x:Name="ConvertBtn" Style="{StaticResource PrimaryBtnStyle}" Height="40" Padding="20,6" Margin="0,4,0,0" Click="ConvertBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Sparkle24" FontSize="16" Margin="0,0,8,0" />
+                        <TextBlock Text="Convert to Word (.docx)" FontSize="14" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </Grid>
+    </Grid>
+</UserControl>

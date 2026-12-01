@@ -1,0 +1,256 @@
+<UserControl x:Class="PdfPrintUtility.Views.Pages.ScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             AllowDrop="True" DragEnter="OnDragEnter" Drop="OnDrop">
+    <Grid Margin="20,14,20,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP TOOLBAR CARD -->
+        <Border Grid.Row="0" Style="{StaticResource SurfaceCardStyle}" Padding="14,8">
+            <WrapPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,3,10,3">
+                    <TextBlock Text="DPI:" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="DpiComboBox" Width="105" ToolTip="300 DPI recommended for photos &amp; Gujarati OCR">
+                        <ComboBoxItem Content="150 DPI" Tag="150" />
+                        <ComboBoxItem Content="200 DPI" Tag="200" />
+                        <ComboBoxItem Content="300 DPI" Tag="300" IsSelected="True" />
+                        <ComboBoxItem Content="600 DPI" Tag="600" />
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,3,10,3">
+                    <TextBlock Text="Mode:" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="ColourModeComboBox" Width="118">
+                        <ComboBoxItem Content="Colour" Tag="4" IsSelected="True" />
+                        <ComboBoxItem Content="Greyscale" Tag="2" />
+                        <ComboBoxItem Content="Black &amp; White" Tag="1" />
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,3,10,3">
+                    <TextBlock Text="Size:" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="ScanSizeComboBox" Width="128" ToolTip="Scanner capture size &amp; Save PDF page size">
+                        <ComboBoxItem Content="Auto Fit" Tag="Auto" IsSelected="True" />
+                        <ComboBoxItem Content="A4 (210×297 mm)" Tag="A4" />
+                        <ComboBoxItem Content="Legal India" Tag="LegalIndia" />
+                        <ComboBoxItem Content="Letter" Tag="Letter" />
+                        <ComboBoxItem Content="Full Bed" Tag="FullBed" />
+                    </ComboBox>
+                </StackPanel>
+
+                <Button x:Name="ScanBtn" Style="{StaticResource PrimaryBtnStyle}" Margin="0,3,6,3" Click="ScanBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ScanCamera24" FontSize="15" Margin="0,0,6,0" />
+                        <TextBlock Text="Scan Page" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,10,3" Click="ImportImageBtn_Click" ToolTip="Load scanned documents or photos">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="OpenFolder24" FontSize="14" Margin="0,0,5,0" />
+                        <TextBlock Text="Load Image" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="RotateBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,6,3" IsEnabled="False" Click="RotateBtn_Click" ToolTip="Rotate 90° CW">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ArrowRotateClockwise24" FontSize="14" Margin="0,0,5,0" />
+                        <TextBlock Text="Rotate" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CleanDocBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,6,3" IsEnabled="False" Click="CleanDocBtn_Click" ToolTip="Whiten paper background &amp; sharpen document text/stamps for PDF &amp; OCR">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="DocumentCheckmark24" FontSize="14" Margin="0,0,5,0" />
+                        <TextBlock Text="Doc Clean" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="AutoCropBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,6,3" IsEnabled="False" Click="AutoCropBtn_Click" ToolTip="Fast offline white-border removal for documents &amp; photos">
+                    <TextBlock Text="Auto Crop" />
+                </Button>
+
+                <Button x:Name="CropBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,6,3" IsEnabled="False" Click="CropBtn_Click" ToolTip="Place or apply manual crop box (or drag directly on the image)">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Crop24" FontSize="14" Margin="0,0,5,0" />
+                        <TextBlock x:Name="CropBtnText" Text="Crop Box" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="EnhanceBtn" Style="{StaticResource SecondaryBtnStyle}" Margin="0,3,6,3" IsEnabled="False" Click="EnhanceBtn_Click" ToolTip="Auto-brighten &amp; boost contrast on scanner photos">
+                    <TextBlock Text="Enhance" />
+                </Button>
+
+                <Button x:Name="AiCropBtn" Style="{StaticResource PrimaryBtnStyle}" Background="#0EA5E9" Margin="0,3,10,3" IsEnabled="False" Click="AiCropBtn_Click" ToolTip="Uses Gemini AI to find passport photo on scanner bed, fix orientation, and crop accurately">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Sparkle24" FontSize="14" Margin="0,0,5,0" />
+                        <TextBlock Text="AI Photo Crop" />
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Orientation="Horizontal" Margin="0,3,0,3" VerticalAlignment="Center">
+                    <Button Style="{StaticResource IconGhostBtnStyle}" Click="ZoomOutBtn_Click" ToolTip="Zoom Out">
+                        <ui:SymbolIcon Symbol="ZoomOut24" FontSize="16" />
+                    </Button>
+                    <TextBlock x:Name="ZoomLabel" Text="100%" VerticalAlignment="Center" Width="46" TextAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <Button Style="{StaticResource IconGhostBtnStyle}" Click="ZoomInBtn_Click" ToolTip="Zoom In">
+                        <ui:SymbolIcon Symbol="ZoomIn24" FontSize="16" />
+                    </Button>
+                    <Button Style="{StaticResource IconGhostBtnStyle}" Click="ZoomFitBtn_Click" ToolTip="Reset 100%">
+                        <ui:SymbolIcon Symbol="ZoomFit24" FontSize="16" />
+                    </Button>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <!-- MAIN WORKSPACE -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="230" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Scanned Pages Sidebar -->
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="4,2,2,8">
+                        <TextBlock Text="Scanned Pages" Style="{StaticResource SectionHeaderStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="ClearPagesBtn" Style="{StaticResource IconGhostBtnStyle}" HorizontalAlignment="Right" IsEnabled="False" Click="ClearPagesBtn_Click" ToolTip="Clear all pages">
+                            <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
+                        </Button>
+                    </Grid>
+                    <ListBox x:Name="PagesListBox" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="PagesListBox_SelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Margin" Value="0,0,0,8" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="ThumbRoot" Background="{DynamicResource SurfaceElevatedBrush}"
+                                                    BorderBrush="{DynamicResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="ThumbRoot" Property="BorderBrush" Value="#2563EB" />
+                                                    <Setter TargetName="ThumbRoot" Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="4" Margin="0,0,0,6">
+                                        <Image Source="{Binding Thumbnail}" Height="120" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <Grid>
+                                        <TextBlock Text="{Binding PageName}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource IconGhostBtnStyle}" Padding="4,2" Tag="{Binding}" Click="MovePageUpBtn_Click" ToolTip="Move page up">
+                                                <ui:SymbolIcon Symbol="ArrowUp24" FontSize="12" />
+                                            </Button>
+                                            <Button Style="{StaticResource IconGhostBtnStyle}" Padding="4,2" Tag="{Binding}" Click="MovePageDownBtn_Click" ToolTip="Move page down">
+                                                <ui:SymbolIcon Symbol="ArrowDown24" FontSize="12" />
+                                            </Button>
+                                            <Button Style="{StaticResource IconGhostBtnStyle}" Padding="4,2" Tag="{Binding}" Click="RemovePageBtn_Click" ToolTip="Remove page">
+                                                <ui:SymbolIcon Symbol="Dismiss24" FontSize="12" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Canvas -->
+            <Border Grid.Column="2" Background="{DynamicResource PreviewCanvasBrush}" BorderBrush="{DynamicResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                <Grid>
+                    <StackPanel x:Name="EmptyScanState" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="ScanCamera24" FontSize="40" Foreground="{DynamicResource TextMutedBrush}" Opacity="0.55" Margin="0,0,0,10" />
+                        <TextBlock Text="Scan a document or drop images here" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Clean &amp; reorder multi-page scans for PDF / Word / Print — or use AI Photo Crop &amp; A4 Tiles for passport photos" Style="{StaticResource MutedCaptionStyle}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="PreviewScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" PreviewMouseWheel="PreviewScroller_MouseWheel">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                            <Grid.LayoutTransform>
+                                <ScaleTransform x:Name="PreviewZoom" ScaleX="1" ScaleY="1" />
+                            </Grid.LayoutTransform>
+                            <Image x:Name="PreviewImage" Stretch="None" />
+                            <Canvas x:Name="CropCanvas" Background="Transparent" Cursor="Cross"
+                                    MouseLeftButtonDown="PreviewImage_MouseLeftButtonDown"
+                                    MouseMove="PreviewImage_MouseMove"
+                                    MouseLeftButtonUp="PreviewImage_MouseLeftButtonUp"
+                                    MouseRightButtonDown="CropCanvas_MouseRightButtonDown">
+                                <Rectangle x:Name="CropRectangle" Fill="#1FEF4444" Stroke="#EF4444" StrokeThickness="2" StrokeDashArray="4 4" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <Border Style="{StaticResource FloatingPillStyle}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,14">
+                        <TextBlock x:Name="MetaInfoLabel" Text="Ready" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- FOOTER ACTIONS CARD (Document export + Photo A4 tiling) -->
+        <Border Grid.Row="4" Style="{StaticResource SurfaceCardStyle}" Padding="14,8">
+            <WrapPanel VerticalAlignment="Center">
+                <WrapPanel VerticalAlignment="Center" Margin="0,3,14,3">
+                    <Button x:Name="SaveImgBtn" Style="{StaticResource SecondaryBtnStyle}" IsEnabled="False" Margin="0,0,6,0" Click="SaveImgBtn_Click" Content="Save Images" />
+                    <Button x:Name="SavePdfBtn" Style="{StaticResource SecondaryBtnStyle}" IsEnabled="False" Margin="0,0,6,0" Click="SavePdfBtn_Click" Content="Save PDF" />
+                    <Button x:Name="SaveWordBtn" Style="{StaticResource SecondaryBtnStyle}" IsEnabled="False" Margin="0,0,6,0" Click="SaveWordBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="DocumentTextExtract24" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="To Word" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SendPrintBtn" Style="{StaticResource PrimaryBtnStyle}" IsEnabled="False" Click="AddToPrintBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Print24" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="Send to Print" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <Border Width="1" Height="22" Background="{DynamicResource SurfaceBorderBrush}" Margin="0,3,14,3" />
+
+                <WrapPanel VerticalAlignment="Center" Margin="0,3,0,3">
+                    <TextBlock Text="Photo Tiles:" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox x:Name="TileCopiesBox" Width="46" Text="8" TextAlignment="Center" Margin="0,0,6,0" ToolTip="Number of photo copies on A4 sheet" />
+                    <ComboBox x:Name="TilePresetComboBox" Width="154" Margin="0,0,6,0" ToolTip="Physical size of each photo on A4 (300 DPI)">
+                        <ComboBoxItem Content="Passport (35×45 mm)" Tag="Passport35x45" IsSelected="True" />
+                        <ComboBoxItem Content="Visa / OCI (2×2 in)" Tag="Square2x2In" />
+                        <ComboBoxItem Content="Stamp (25×30 mm)" Tag="Stamp25x30" />
+                        <ComboBoxItem Content="Actual Scan Size" Tag="ActualScannedSize" />
+                    </ComboBox>
+                    <CheckBox x:Name="CutBordersCheckBox" Content="Cut Lines" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Draw thin light-gray trim border around each photo" />
+                    <Button x:Name="TileCopiesBtn" Style="{StaticResource SecondaryBtnStyle}" IsEnabled="False" Click="TileCopiesBtn_Click" Content="Create A4 Tiles" />
+                </WrapPanel>
+            </WrapPanel>
+        </Border>
+    </Grid>
+</UserControl>

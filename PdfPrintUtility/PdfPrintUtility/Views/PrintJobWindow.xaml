@@ -182,6 +182,7 @@
                     <WrapPanel Margin="0,5,0,0" HorizontalAlignment="Stretch">
                         <Button x:Name="ScanBtn" Content="Scan Document" Style="{StaticResource PrimaryBtnStyle}" Background="#10B981" Click="ScanBtn_Click"/>
                         <Button x:Name="MergeBtn" Content="Merge PDFs" Style="{StaticResource SecondaryBtnStyle}" Click="MergeBtn_Click"/>
+                        <Button x:Name="WordExportBtn" Content="Convert to Word" Style="{StaticResource SecondaryBtnStyle}" Click="WordExportBtn_Click" ToolTip="Convert PDFs or images (Gujarati &amp; English) into editable Word (.docx)"/>
                         <Button x:Name="HistoryBtn" Content="History" Style="{StaticResource SecondaryBtnStyle}" Click="HistoryBtn_Click"/>
                         <Button x:Name="CancelBtn" Content="Cancel" Style="{StaticResource DestructiveBtnStyle}" Click="CancelButton_Click" Margin="20,6,6,6"/>
                         <Button x:Name="PrintBtn" Content="Print" Style="{StaticResource PrimaryBtnStyle}" MinWidth="120" FontSize="14" Click="PrintButton_Click"/>

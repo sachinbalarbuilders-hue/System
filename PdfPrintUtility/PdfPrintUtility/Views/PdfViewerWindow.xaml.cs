@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Web.WebView2.Wpf;
+using Wpf.Ui.Controls;
 
 namespace PdfPrintUtility.Views
 {
@@ -13,7 +14,7 @@ namespace PdfPrintUtility.Views
         public WebView2 WebView { get; set; }
     }
 
-    public partial class PdfViewerWindow : Window
+    public partial class PdfViewerWindow : FluentWindow
     {
         public PdfViewerWindow(string filePath)
         {
@@ -65,7 +66,7 @@ namespace PdfPrintUtility.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Could not load PDF: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show($"Could not load PDF: {ex.Message}", "Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 PdfTabControl.Items.Remove(tabItem);
                 if (PdfTabControl.Items.Count == 0) Close();
             }
@@ -73,7 +74,7 @@ namespace PdfPrintUtility.Views
 
         private void CloseTab_Click(object sender, RoutedEventArgs e)
         {
-            var button = sender as Button;
+            var button = sender as System.Windows.Controls.Button;
             var tabData = button?.Tag as TabData;
 
             if (tabData != null)

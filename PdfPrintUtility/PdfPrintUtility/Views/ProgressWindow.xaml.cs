@@ -5,10 +5,11 @@ using System.Threading.Tasks;
 using System.Windows;
 using PdfPrintUtility.Models;
 using PdfPrintUtility.Services;
+using Wpf.Ui.Controls;
 
 namespace PdfPrintUtility.Views
 {
-    public partial class ProgressWindow : Window
+    public partial class ProgressWindow : FluentWindow
     {
         private readonly List<string> _files;
         private readonly PrintSettings _settings;
@@ -73,7 +74,7 @@ namespace PdfPrintUtility.Views
             DetailsTextBlock.Text = $"Successfully queued: {successCount}, Failed: {failCount}";
 
             string summaryMsg = $"All documents have been sent to the printer spooler.\n\nTotal files: {_files.Count}\nSuccess: {successCount}\nFailed: {failCount}\n\nThe physical printer may still be printing.";
-            MessageBox.Show(summaryMsg, "Print Job Queued", MessageBoxButton.OK, MessageBoxImage.Information);
+            System.Windows.MessageBox.Show(summaryMsg, "Print Job Queued", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
 
             Application.Current.Shutdown();
         }

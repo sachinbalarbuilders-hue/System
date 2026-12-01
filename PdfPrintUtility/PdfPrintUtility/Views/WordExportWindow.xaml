@@ -1,0 +1,214 @@
+<Window x:Class="PdfPrintUtility.Views.WordExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Convert PDF / Images to Word (.docx)" Height="720" Width="960" MinHeight="640" MinWidth="820"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        AllowDrop="True" DragEnter="Window_DragEnter" Drop="Window_Drop"
+        Icon="/icon.png" Background="#F4F5F7">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="1.2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Input Files -->
+            <GroupBox Grid.Column="0" Padding="12" Background="White" BorderBrush="#E2E8F0" BorderThickness="1">
+                <GroupBox.Header>
+                    <TextBlock Text="PDFs &amp; Images to Convert" Style="{StaticResource SectionHeaderStyle}" Margin="0"/>
+                </GroupBox.Header>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Drag &amp; drop PDFs or images (JPG, PNG, TIFF, BMP) below:" Foreground="#475569" Margin="0,4,0,8"/>
+
+                    <ListBox x:Name="FilesListBox" Grid.Row="1" BorderBrush="#CBD5E1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DisplayText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Remove" Style="{StaticResource DestructiveBtnStyle}" Padding="8,2" MinWidth="68" MinHeight="24" Margin="8,0,0,0" Click="RemoveFile_Click" Tag="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button x:Name="AddFilesBtn" Content="+ Add Files" Style="{StaticResource SecondaryBtnStyle}" Margin="0,0,8,0" Click="AddFilesBtn_Click"/>
+                        <Button x:Name="ClearFilesBtn" Content="Clear List" Style="{StaticResource SecondaryBtnStyle}" Margin="0" Click="ClearFilesBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+            <!-- RIGHT: Options, Gemini Settings, Progress -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Conversion Options -->
+                <GroupBox Grid.Row="0" Margin="0,0,0,10" Padding="12" Background="White" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <GroupBox.Header>
+                        <TextBlock Text="Word Output Settings" Style="{StaticResource SectionHeaderStyle}" Margin="0"/>
+                    </GroupBox.Header>
+                    <StackPanel>
+                        <Grid Margin="0,4,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Language Focus:" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="LanguageComboBox" Height="28">
+                                    <ComboBoxItem Content="Gujarati + English" IsSelected="True"/>
+                                    <ComboBoxItem Content="Gujarati Only"/>
+                                    <ComboBoxItem Content="English Only"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                <TextBlock Text="Word Font (Gujarati Unicode):" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="FontComboBox" Height="28" IsEditable="True">
+                                    <ComboBoxItem Content="Nirmala UI" IsSelected="True"/>
+                                    <ComboBoxItem Content="Shruti"/>
+                                    <ComboBoxItem Content="Noto Sans Gujarati"/>
+                                    <ComboBoxItem Content="Calibri"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Page Range (single PDF):" Margin="0,0,0,4"/>
+                                <TextBox x:Name="PageRangeTextBox" Height="28" VerticalContentAlignment="Center" ToolTip="Leave blank for all pages, or e.g. 1-3, 5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,6,0">
+                                <TextBlock Text="Scan Quality (DPI):" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="DpiComboBox" Height="28">
+                                    <ComboBoxItem Content="200 DPI (Fast)" Tag="200"/>
+                                    <ComboBoxItem Content="250 DPI (Balanced)" Tag="250" IsSelected="True"/>
+                                    <ComboBoxItem Content="300 DPI (High Detail)" Tag="300"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                <TextBlock Text="Multiple Files Mode:" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="OutputModeComboBox" Height="28">
+                                    <ComboBoxItem Content="Combine into 1 Word" Tag="Combined" IsSelected="True"/>
+                                    <ComboBoxItem Content="Separate Word per File" Tag="Separate"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox x:Name="PageBreaksCheckBox" Content="Insert Word page break between pages" IsChecked="True"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Gemini Free Tier API Config -->
+                <GroupBox Grid.Row="1" Margin="0,0,0,10" Padding="12" Background="White" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <GroupBox.Header>
+                        <TextBlock Text="Gemini OCR Engine (Free Tier)" Style="{StaticResource SectionHeaderStyle}" Margin="0"/>
+                    </GroupBox.Header>
+                    <StackPanel>
+                        <Grid Margin="0,4,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock x:Name="ApiKeyStatusLabel" Text="Gemini API Key (saved &amp; encrypted locally):" Margin="0,0,0,4"/>
+                                <PasswordBox x:Name="ApiKeyPasswordBox" Height="28" VerticalContentAlignment="Center" ToolTip="Paste a Gemini API key here. Once saved, it is masked and cannot be viewed again."/>
+                            </StackPanel>
+                            <Button x:Name="ClearKeyBtn" Grid.Column="1" Content="Clear" Style="{StaticResource SecondaryBtnStyle}" MinWidth="60" Height="28" Margin="0,18,6,0" Padding="8,2" Click="ClearKeyBtn_Click" ToolTip="Remove saved API key from this PC"/>
+                            <Button x:Name="GetKeyBtn" Grid.Column="2" Content="Get Free Key" Style="{StaticResource SecondaryBtnStyle}" MinWidth="95" Height="28" Margin="0,18,0,0" Padding="8,2" Click="GetKeyBtn_Click" ToolTip="Opens Google AI Studio in your browser to create a free API key"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="155"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Model:" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="ModelComboBox" Height="28" IsEditable="True">
+                                    <ComboBoxItem Content="gemini-3.5-flash-lite"/>
+                                    <ComboBoxItem Content="gemini-3.6-flash"/>
+                                    <ComboBoxItem Content="gemini-3.8-flash"/>
+                                    <ComboBoxItem Content="gemini-2.5-flash"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <Button x:Name="RefreshModelsBtn" Grid.Column="1" Content="Refresh" Style="{StaticResource SecondaryBtnStyle}" MinWidth="70" Height="28" Margin="0,18,8,0" Padding="8,2" Click="RefreshModelsBtn_Click" ToolTip="Load models currently available for your API key"/>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Free-Tier Pacing:" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="DelayComboBox" Height="28" ToolTip="Pause between pages so you stay within free per-minute limits">
+                                    <ComboBoxItem Content="None (0s)" Tag="0"/>
+                                    <ComboBoxItem Content="Fast (2s / page)" Tag="2000"/>
+                                    <ComboBoxItem Content="Safe (4.5s / page)" Tag="4500" IsSelected="True"/>
+                                    <ComboBoxItem Content="Gentle (8s / page)" Tag="8000"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Progress & Result Log -->
+                <GroupBox Grid.Row="2" Margin="0,0,0,10" Padding="12" Background="White" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <GroupBox.Header>
+                        <TextBlock Text="Conversion Status" Style="{StaticResource SectionHeaderStyle}" Margin="0"/>
+                    </GroupBox.Header>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <ProgressBar x:Name="ConversionProgressBar" Grid.Row="0" Height="18" Minimum="0" Maximum="100" Value="0" Margin="0,4,0,6"/>
+                        <TextBlock x:Name="ProgressDetailLabel" Grid.Row="1" Text="Ready. Add PDFs or images and click Convert to Word." Foreground="#334155" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBox x:Name="LogTextBox" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#F8FAFC" BorderBrush="#CBD5E1" FontFamily="Consolas" FontSize="11"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="OpenOutputBtn" Content="Open Word File" Style="{StaticResource SecondaryBtnStyle}" Visibility="Collapsed" Click="OpenOutputBtn_Click"/>
+                    <Button x:Name="OpenFolderBtn" Content="Open Folder" Style="{StaticResource SecondaryBtnStyle}" Visibility="Collapsed" Click="OpenFolderBtn_Click"/>
+                    <Button x:Name="CancelConvertBtn" Content="Stop" Style="{StaticResource DestructiveBtnStyle}" IsEnabled="False" Click="CancelConvertBtn_Click"/>
+                    <Button x:Name="ConvertBtn" Content="Convert to Word (.docx)" Style="{StaticResource PrimaryBtnStyle}" Background="#2563EB" MinWidth="170" Click="ConvertBtn_Click"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <StatusBar Grid.Row="1" Background="#E9ECEF" Padding="10,2">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusLabel" Text="Ready"/>
+            </StatusBarItem>
+            <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}"/>
+            <StatusBarItem>
+                <TextBlock x:Name="FileCountLabel" Text="Files: 0"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

@@ -1069,6 +1069,25 @@ public partial class PrintJobWindow : Window
         pageArrangerWindow.ShowDialog();
     }
 
+    private void WordExportBtn_Click(object sender, RoutedEventArgs e)
+    {
+        string pageRange = PageRangeTextBox?.Text?.Trim() ?? string.Empty;
+        WordExportWindow wordWindow = new WordExportWindow(_observableFiles.ToList(), pageRange);
+        wordWindow.Owner = this;
+        wordWindow.ShowDialog();
+
+        // Sync saved Word/API settings back so PrintJobWindow_Closing does not overwrite them
+        var latest = SettingsManager.LoadData();
+        _settingsData.GeminiApiKey = latest.GeminiApiKey;
+        _settingsData.EncryptedGeminiApiKey = latest.EncryptedGeminiApiKey;
+        _settingsData.GeminiModel = latest.GeminiModel;
+        _settingsData.WordFont = latest.WordFont;
+        _settingsData.WordLanguageHint = latest.WordLanguageHint;
+        _settingsData.WordOcrDpi = latest.WordOcrDpi;
+        _settingsData.WordPageDelayMs = latest.WordPageDelayMs;
+        _settingsData.WordPageBreaks = latest.WordPageBreaks;
+    }
+
     private void RotateItem_Click(object sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { Tag: PrintFileItem tag })
